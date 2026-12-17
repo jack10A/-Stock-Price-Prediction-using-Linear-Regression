@@ -1,0 +1,28 @@
+{
+  "rows_train": 361952,
+  "rows_test": 125415,
+  "symbols": 504,
+  "date_min": "2014-01-30",
+  "date_max": "2017-12-28",
+  "split_date": "2017-01-01",
+  "metrics": [
+    {
+      "model": "Linear regression",
+      "rmse": 2.062229384845928,
+      "mae": 0.8448433710879089,
+      "r2_level": 0.9997234841212015,
+      "mae_of_change": 0.8448433710879089,
+      "r2_of_change": -3.389688485611053e-05,
+      "direction_accuracy": 0.5082645616553044
+    },
+    {
+      "model": "Naive (tomorrow = today)",
+      "rmse": 2.063283637669911,
+      "mae": 0.8445772467408202,
+      "r2_level": 0.9997232013280621,
+      "mae_of_change": 0.8445772467408202,
+      "r2_of_change": null,
+      "direction_accuracy": null
+    }
+  ]
+}
