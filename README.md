@@ -15,7 +15,7 @@ Predicting the next day's close from the previous day's prices, with a naive bas
 
 ## What this is
 
-A linear regression that predicts tomorrow's closing price from today's open, high, low, close, volume and a few derived features, on 504 US tickers from 2014 to 2017. Every run is scored against a baseline that simply assumes tomorrow's close equals today's.
+A linear regression that predicts tomorrow's closing price from today's open, high, low, close, volume and a few derived features, on 505 US tickers from 2014 to 2017. Every run is scored against a baseline that simply assumes tomorrow's close equals today's.
 
 The baseline is the point. It shows what the model is really worth.
 
@@ -33,7 +33,7 @@ The fitted coefficients show why: close ≈ -0.54 × open + 0.79 × high + 0.75 
 
 ## The honest version
 
-504 tickers, 361,952 training rows and 125,415 test rows, split by date at 2017-01-01, so nothing from the test period was seen in training.
+504 tickers, 361,952 training rows and 125,415 test rows, split by date at 2017-01-01, so nothing from the test period was seen in training. The file holds 505 tickers; APTV has only 18 rows, which leaves nothing once the 20-day rolling features are built, so it drops out.
 
 | Model | MAE | RMSE | R² (price) | R² (the move) | Direction |
 |---|---|---|---|---|---|
@@ -44,11 +44,11 @@ Read that table plainly: the model is **not** better than assuming tomorrow's cl
 
 The R² of 0.9997 is real but it measures how little a price moves from one day to the next, not how well the model predicts. Any model that copies today's price scores the same.
 
-Pooled over every ticker in the test period, the median absolute error is $0.45 for the model and $0.43 for the baseline.
+Across all 125,415 test rows the median absolute error is $0.427 for the model and $0.430 for the baseline. Scored ticker by ticker the medians are $0.61 and $0.60, and the model beats the baseline on 240 of the 504 tickers, which is what a coin toss would look like.
 
 ![Predicted and actual next-day close for Apple in 2017](chart_prediction.png)
 
-![Absolute error, model against baseline](chart_errors.png)
+![Absolute error on the same test split, model against baseline](chart_errors.png)
 
 ## The app
 
@@ -65,7 +65,7 @@ For each ticker it fits on the first 80% of the rows and scores the last 20%, th
 
 ## Data
 
-`2) Stock Prices Data Set.csv`: 497,472 rows, one per ticker per trading day, 504 tickers, 2014-01-02 to 2017-12-29, columns `symbol, date, open, high, low, close, volume`.
+`2) Stock Prices Data Set.csv`: 497,472 rows, one per ticker per trading day, 505 tickers, 2014-01-02 to 2017-12-29, columns `symbol, date, open, high, low, close, volume`.
 
 ## Files
 

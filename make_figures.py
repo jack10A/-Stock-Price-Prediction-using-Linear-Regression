@@ -54,19 +54,29 @@ fig.tight_layout()
 fig.savefig("chart_prediction.png")
 print("chart_prediction.png", f"model MAE {mean_absolute_error(test['next_close'], test['pred']):.3f}")
 
-# figure 2: absolute error, model vs naive, pooled over all tickers in the test period
-errors_model, errors_naive = [], []
-for sym, g in raw.groupby("symbol"):
-    g = prep(g)
-    if len(g) < 60:
-        continue
-    cut = int(len(g) * 0.8)
-    tr, te = g.iloc[:cut], g.iloc[cut:]
-    mm = LinearRegression().fit(tr[FEATURES], tr["next_close"])
-    errors_model.append(np.abs(te["next_close"].to_numpy() - mm.predict(te[FEATURES])))
-    errors_naive.append(np.abs(te["next_close"].to_numpy() - te["close"].to_numpy()))
-em = np.concatenate(errors_model)
-en = np.concatenate(errors_naive)
+# figure 2: absolute error, model vs naive, on the same pooled 2017 date split as results.json
+df = raw.sort_values(["symbol", "date"]).copy()
+g = df.groupby("symbol", group_keys=False)
+df["ret_1"] = g["close"].pct_change()
+df["range_pct"] = (df["high"] - df["low"]) / df["close"]
+df["close_open_pct"] = (df["close"] - df["open"]) / df["open"]
+df["ma5"] = g["close"].transform(lambda s: s.rolling(5).mean())
+df["ma10"] = g["close"].transform(lambda s: s.rolling(10).mean())
+df["vol5"] = g["ret_1"].transform(lambda s: s.rolling(5).std())
+df["vol_ma20"] = g["volume"].transform(lambda s: s.rolling(20).mean())
+df["close_to_ma5"] = df["close"] / df["ma5"] - 1
+df["ma5_to_ma10"] = df["ma5"] / df["ma10"] - 1
+df["volume_ratio"] = df["volume"] / df["vol_ma20"]
+df["next_close"] = g["close"].shift(-1)
+df = df.dropna(subset=FEATURES + ["next_close"])
+
+train = df[df["date"] < "2017-01-01"]
+test = df[df["date"] >= "2017-01-01"]
+pooled = LinearRegression().fit(train[FEATURES], train["next_close"])
+pred = pooled.predict(test[FEATURES])
+
+em = np.abs(test["next_close"].to_numpy() - pred)
+en = np.abs(test["next_close"].to_numpy() - test["close"].to_numpy())
 
 fig, ax = plt.subplots(figsize=(6.4, 3.6))
 bins = np.linspace(0, 6, 60)
@@ -78,4 +88,4 @@ ax.legend(frameon=False)
 ax.set_title("Model and baseline make the same size of error")
 fig.tight_layout()
 fig.savefig("chart_errors.png")
-print("chart_errors.png", f"median model {np.median(em):.3f} vs naive {np.median(en):.3f}")
+print("chart_errors.png", f"median model {np.median(em):.3f} vs naive {np.median(en):.3f}", "rows", len(em))
