@@ -48,7 +48,7 @@ Across all 125,415 test rows the median absolute error is $0.427 for the model a
 
 ![Predicted and actual next-day close for Apple in 2017](chart_prediction.png)
 
-![Absolute error on the same test split, model against baseline](chart_errors.png)
+![Absolute error on the same test split, model against baseline](chart_error_distribution.png)
 
 ## The app
 
